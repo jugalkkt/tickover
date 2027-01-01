@@ -1,0 +1,58 @@
+---
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
+import display from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import body from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { link } from '../lib/link';
+interface Props { title: string; description: string; schema?: object }
+const { title, description, schema } = Astro.props;
+const path = Astro.url.pathname;
+const canonical = new URL(path, site.url).href;
+const nav = [['/mot/', 'MOT'], ['/servicing/', 'Servicing'], ['/noises/', 'What’s that noise?'], ['/about/', 'About']];
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!site.indexable && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={link('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={body} as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#fbfaf4" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${site.url}/share.png`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="head">
+      <div class="wrap">
+        <a class="logo" href={link('/')} aria-label="Tickover home"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#14213f" /><circle cx="32" cy="32" r="18" fill="#fbfaf4" /><circle cx="32" cy="32" r="10" fill="#c9241a" /></svg>Tickover</a>
+        <nav aria-label="Main">{nav.map(([href, label]) => <a href={link(href)} aria-current={path === link(href) ? 'page' : undefined}>{label}</a>)}</nav>
+        <a class="btn" href={link('/book/')}>Book in</a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="foot night">
+      <div class="wrap">
+        <div class="cols">
+          <div class="stack"><p class="logo" style="font-size:3rem">Tickover</p><p>A garage in Bedminster, Bristol.</p></div>
+          <ul><li><strong>Open</strong></li><li>Monday to Friday, 8am to 5:30pm</li><li>Saturday, 8:30am to 1pm</li><li>Closed Sundays and bank holidays</li></ul>
+          <ul><li><a href={link('/mot/')}>MOT</a></li><li><a href={link('/servicing/')}>Servicing and prices</a></li><li><a href={link('/noises/')}>What’s that noise?</a></li><li><a href={link('/book/')}>Book in</a></li></ul>
+        </div>
+        <p class="concept"><strong>{site.conceptLabel}</strong> It is a design sample. Prices are made up and the booking form contacts nobody.</p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+---
+import Base from '../layouts/Base.astro';
+import Car from '../components/Car.astro';
+import Town from '../components/Town.astro';
+import { carSizes, services, type CarSize } from '../data/services';
+import { link } from '../lib/link';
+const sizes = Object.entries(carSizes) as [CarSize, string][];
+---
+<Base title="Book an MOT or Service Online | Tickover, Bristol" description="Choose a service, your car size, a day and a drop-off time at Tickover in Bedminster, Bristol. See the price before you book.">
+  <section class="sky page">
+    <div class="wrap body">
+      <h1>Book it in</h1>
+      <noscript><p class="lede">The booking demo needs JavaScript. You can still see <a href={link('/servicing/')}>every price</a> and our opening hours below.</p></noscript>
+      <noscript><style is:inline>[data-booking] { display: none !important; }</style></noscript>
+      <form novalidate data-booking>
+        <label class="field">What does it need?<select name="service">{services.map((s) => <option value={s.id}>{s.name}</option>)}</select></label>
+        <fieldset><legend>How big is it?</legend><div class="sizes">{sizes.map(([id, name], i) => <label><input type="radio" name="size" value={id} checked={i === 0} /><Car size={id} />{name}</label>)}</div></fieldset>
+        <div class="pair">
+          <label class="field">Day<input type="date" name="date" required aria-describedby="booking-errors" /></label>
+          <label class="field">Drop-off time<select name="time"></select></label>
+        </div>
+        <p class="total" role="status">Price <b class="plate" data-price></b></p>
+        <div role="alert" id="booking-errors" class="errors" data-errors></div>
+        <button class="btn">Book it in</button>
+        <p>This is a demo form. Nothing you enter is sent or saved.</p>
+      </form>
+      <div class="stack done" data-done hidden tabindex="-1">
+        <h2>This is a demo, so nothing was booked.</h2>
+        <p class="lede" data-summary></p>
+        <button type="button" class="btn" data-again>Try another booking</button>
+      </div>
+    </div>
+    <div class="row"><Town /></div>
+  </section>
+</Base>
+<script>
+  import { carSizes, services, type CarSize } from '../data/services';
+  import { firstOpenDate, longDate, openSlots, validateBooking } from '../lib/booking';
+  const form = document.querySelector<HTMLFormElement>('[data-booking]')!;
+  const done = document.querySelector<HTMLElement>('[data-done]')!;
+  const errors = form.querySelector<HTMLElement>('[data-errors]')!;
+  const el = <T,>(name: string) => form.elements.namedItem(name) as T;
+  const service = el<HTMLSelectElement>('service'), date = el<HTMLInputElement>('date'), time = el<HTMLSelectElement>('time');
+  const size = () => el<RadioNodeList>('size').value as CarSize;
+  const q = new URLSearchParams(location.search);
+  if (services.some((s) => s.id === q.get('service'))) service.value = q.get('service')!;
+  if (Object.hasOwn(carSizes, q.get('size') ?? '')) el<RadioNodeList>('size').value = q.get('size')!;
+  let chosen = '08:30';
+
+  const price = () => services.find((s) => s.id === service.value)!.prices[size()];
+  const showPrice = () => { form.querySelector('[data-price]')!.textContent = `£${price()}`; };
+  /** Only the times follow the date box, so typing a date is never interrupted. */
+  function showTimes() {
+    const slots = openSlots(date.value, new Date());
+    time.replaceChildren(...slots.map((t) => new Option(t, t)));
+    if (!slots.length) time.add(new Option('No times that day', ''));
+    time.value = slots.includes(chosen) ? chosen : slots[0] ?? '';
+  }
+  function reset() {
+    const first = firstOpenDate(new Date());
+    date.min = first;
+    if (date.value < first) date.value = first;
+    showTimes(); showPrice();
+  }
+  form.addEventListener('change', (e) => {
+    const { name } = e.target as HTMLInputElement;
+    if (name === 'date') showTimes();
+    if (name === 'time') chosen = time.value;
+    if (name === 'service' || name === 'size') showPrice();
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const found = validateBooking({ service: service.value, size: size(), date: date.value, time: time.value }, new Date());
+    errors.replaceChildren(...found.map((m) => Object.assign(document.createElement('p'), { textContent: m })));
+    date.setAttribute('aria-invalid', String(found.length > 0));
+    if (found.length) { date.focus(); return; }
+    done.querySelector('[data-summary]')!.textContent =
+      `On a real site you’d now be booked for: ${service.selectedOptions[0].text}, ${carSizes[size()].toLowerCase()}, ${longDate(date.value)} at ${time.value}, £${price()}. The form would also ask for your name and contact details.`;
+    form.hidden = true; done.hidden = false; done.focus();
+  });
+  done.querySelector('[data-again]')!.addEventListener('click', () => { done.hidden = true; form.hidden = false; reset(); service.focus(); });
+  reset();
+</script>
+<style>
+  .page { padding-top: clamp(2.5rem, 6vw, 5rem); } form { display: grid; gap: 1.5rem; margin-top: 2rem; max-width: 42rem; }
+  .pair { display: grid; gap: 1.5rem; } @media (min-width: 560px) { .pair { grid-template-columns: 1fr 1fr; } }
+  .total { display: flex; align-items: center; gap: 1rem; font-weight: 700; font-size: 1.2rem; } .total .plate { font-size: 2.4rem; }
+  .errors { font-weight: 700; } .errors:not(:empty) { background: var(--chalk); border-left: 8px solid var(--red); padding: .8rem 1.1rem; border-radius: .5rem; }
+  .btn { justify-self: start; } .done { margin-top: 2rem; max-width: 46rem; } .done:focus { outline: none; }
+  .row { height: clamp(9rem, 18vw, 15rem); margin-top: 4rem; }
+</style>

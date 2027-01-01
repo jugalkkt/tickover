@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { adviceLabels, symptoms } from '../data/symptoms';
+import { link } from '../lib/link';
+---
+<Base title="What’s That Noise? Car Problems Explained | Tickover Bristol" description="Grinding, clunking, steam or a warning light? Find out what it might be and whether to stop driving, book it in or relax.">
+  <section class="night top"><div class="wrap"><h1>What’s that noise?</h1><p class="lede" style="margin-top:1rem">Find yours. If you’re in any doubt, don’t drive it.</p>
+    <nav aria-label="Symptoms"><ul class="jump">{symptoms.map((s) => <li><a href={`#${s.id}`}>{s.title}</a></li>)}</ul></nav></div></section>
+  <div>
+    {symptoms.map((s) => <section id={s.id} class:list={['sym', s.advice]} tabindex="-1">
+      <div class="wrap split">
+        <div><p class="sound" aria-hidden="true">{s.sound}</p><h2>{s.title}</h2></div>
+        <div class="stack">
+          <p class="verdict"><svg viewBox="0 0 30 74" aria-hidden="true"><rect width="30" height="74" rx="9" fill="#14213f" /><circle cx="15" cy="15" r="8.5" fill={s.advice === 'stop' ? '#ff5647' : '#46557d'} /><circle cx="15" cy="37" r="8.5" fill={s.advice === 'soon' ? '#ffb02e' : '#46557d'} /><circle cx="15" cy="59" r="8.5" fill={s.advice === 'fine' ? '#4fd39a' : '#46557d'} /></svg>{adviceLabels[s.advice]}</p>
+          <p class="do">{s.action}</p>
+          <div><strong>It could be</strong><ul>{s.causes.map((c) => <li>{c}</li>)}</ul></div>
+          {s.book && <p><a href={link(`/book/?service=${s.book}`)}>{s.book === 'check' ? 'Book a safety check' : 'Book a warning light check'}</a></p>}
+        </div>
+      </div>
+    </section>)}
+  </div>
+  <p class="wrap note">General guidance only. It can’t replace someone looking at your car.</p>
+</Base>
+<style>
+  .top { padding-block: clamp(2.5rem, 6vw, 5rem); }
+  .jump { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; } .jump a { display: inline-block; padding: .55rem 1.1rem; border-radius: 99px; background: #2a3a63; text-decoration: none; font-weight: 600; } .jump a:hover { background: var(--yellow); color: var(--ink); }
+  .sym { padding-block: clamp(2.8rem, 6vw, 5rem); scroll-margin-top: 0; } .sym:focus { outline: none; }
+  .stop { background: #ffc9c2; } .soon { background: #ffe9a6; } .fine { background: #c5efdc; } .sym + .sym { border-top: 4px solid var(--chalk); }
+  .sound { font: 800 clamp(4.2rem, 13vw, 10rem)/.85 var(--display); letter-spacing: -.055em; margin-bottom: 1rem; overflow-wrap: normal; } .sym h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .verdict { display: flex; align-items: center; gap: .9rem; font: 800 clamp(1.6rem, 3.4vw, 2.4rem)/1 var(--display); letter-spacing: -.03em; } .verdict svg { width: 1.9rem; flex: none; }
+  .do { font-size: 1.2rem; } .sym ul { list-style: disc; padding-left: 1.3rem; }
+  .note { padding-block: 2rem; max-width: 84rem; }
+</style>

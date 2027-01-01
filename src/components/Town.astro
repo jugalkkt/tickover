@@ -1,0 +1,18 @@
+---
+/** Bristol's painted terraces, drawn as a strip that repeats at any width. */
+const paint = ['#f6a5b5', '#ffd02e', '#7cc6a4', '#fbfaf4', '#f08a24', '#9db7f0', '#e5604d', '#c7a4e0', '#fbe3a2', '#5fb3c8'];
+const W = 92;
+const houses = Array.from({ length: 24 }, (_, i) => ({ x: i * W, h: 150 + Math.round(34 * Math.sin(i * 0.55) + 14 * Math.sin(i * 1.7)), c: paint[(i * 7) % 10], door: paint[(i * 3 + 4) % 10] }));
+---
+<svg viewBox="0 0 2208 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <path d="M0 300V150C300 40 620 70 900 130S1500 30 1800 90 2100 110 2208 80V300Z" fill="#7cc6a4" />
+  <path d="M0 300V190C400 110 700 150 1100 170S1800 110 2208 160V300Z" fill="#57ad8b" />
+  {houses.map(({ x, h, c, door }) => <g transform={`translate(${x} ${300 - h})`}>
+    <rect x="62" y="-34" width="18" height="40" fill="#b4543f" /><rect x="59" y="-38" width="24" height="8" rx="2" fill="#8d3f2f" />
+    <path d={`M-2 6L46 -24L94 6Z`} fill="#4b5878" /><rect y="5" width={W} height={h} fill={c} /><rect y="5" width="2" height={h} fill="#14213f" opacity=".15" />
+    {[14, 54].map((wx) => <g><rect x={wx} y="24" width="24" height="34" rx="2" fill="#14213f" opacity=".82" stroke="#fbfaf4" stroke-width="4" /><path d={`M${wx} 41h24`} stroke="#fbfaf4" stroke-width="3" /></g>)}
+    <rect x="12" y={h - 62} width="32" height="36" rx="2" fill="#14213f" opacity=".82" stroke="#fbfaf4" stroke-width="4" />
+    <rect x="57" y={h - 68} width="23" height="68" rx="2" fill={door} stroke="#fbfaf4" stroke-width="4" /><circle cx="75" cy={h - 34} r="2.4" fill="#14213f" />
+  </g>)}
+</svg>
+<style>svg { display: block; width: 100%; height: 100%; }</style>

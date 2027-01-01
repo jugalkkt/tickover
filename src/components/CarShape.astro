@@ -1,0 +1,65 @@
+---
+/** A side-on car as an SVG group. Ground sits at y=270. Parts fade in where `data-part` is lit. */
+import type { CarSize } from '../data/services';
+interface Props { size: CarSize; color: string; underside?: boolean }
+const { size, color, underside = false } = Astro.props;
+const ink = '#14213f', chalk = '#fbfaf4', glass = '#bfe6f5';
+const shape = {
+  small: {
+    wheels: [116, 448], r: 48, lamp: [520, 158], tail: [26, 160], bumper: [8, 552, 204],
+    body: 'M28 214C18 180 20 142 50 122L96 108C118 52 160 28 236 26L290 26C338 28 366 58 392 108C444 110 502 118 528 142C546 160 548 190 540 214Z',
+    roof: 'M100 100C122 50 162 26 236 24L290 24C338 26 364 54 386 100L366 100C346 62 326 42 288 42L238 42C174 42 142 62 124 100Z',
+    windows: ['M130 104C144 66 170 50 224 50L224 104Z', 'M240 50L286 50C320 52 340 74 356 104L240 104Z'],
+    doors: 'M232 50L232 200M232 200L372 200C384 176 386 140 372 110', handle: [252, 128], line: 'M40 136C180 126 400 124 524 142',
+  },
+  family: {
+    wheels: [122, 474], r: 49, lamp: [560, 158], tail: [22, 138], bumper: [4, 592, 204],
+    body: 'M24 214C14 176 14 122 40 104L62 48C68 32 82 26 104 26L322 26C360 28 388 60 416 106C474 108 544 114 570 142C588 160 590 190 582 214Z',
+    roof: 'M58 60C62 32 80 22 104 22L322 22C362 24 388 54 412 100L394 100C370 58 350 40 318 40L106 40C90 40 82 46 76 60Z',
+    windows: ['M62 102L78 62C82 52 90 48 104 48L160 48L160 102Z', 'M174 48L262 48L262 102L174 102Z', 'M276 48L316 48C344 50 364 72 382 102L276 102Z'],
+    doors: 'M167 48L167 200M269 48L269 200M269 200L400 200C410 176 412 140 400 108', handle: [186, 126], line: 'M28 134C200 124 430 122 566 142',
+  },
+  large: {
+    wheels: [124, 480], r: 53, lamp: [570, 156], tail: [20, 110], bumper: [4, 600, 204],
+    body: 'M20 214L20 10C20 -14 32 -24 56 -24L400 -24C442 -22 466 28 488 88C536 94 574 106 586 136C596 160 594 190 590 214Z',
+    roof: 'M20 20L20 8C20 -16 32 -28 56 -28L400 -28C436 -26 458 4 474 48L456 48C442 14 424 -6 398 -6L58 -6C46 -6 40 0 40 12L40 20Z',
+    windows: ['M44 8L150 8L150 84L44 84Z', 'M168 8L290 8L290 84L168 84Z', 'M308 8L392 8C418 10 436 44 450 84L308 84Z'],
+    doors: 'M159 0L159 200M299 0L299 200M299 200L462 200C470 170 472 130 464 92', handle: [320, 110], line: 'M20 122C200 116 470 116 584 138',
+  },
+}[size];
+const [rear, front] = shape.wheels;
+---
+<g>
+  {underside && <g>
+    <rect x="392" y="196" width="76" height="52" rx="8" fill="#5b6785" /><path d="M404 234H456" stroke="#8f9ab5" stroke-width="5" stroke-linecap="round" />
+    <g data-part="exhaust">
+      <path class="pipe" d="M404 232C360 232 330 236 292 236H30" fill="none" stroke="#8f9ab5" stroke-width="13" stroke-linecap="round" />
+      <rect class="box" x="186" y="220" width="96" height="32" rx="14" fill="#b9c2d6" /><path d="M202 230H266M202 240H266" stroke="#8f9ab5" stroke-width="4" stroke-linecap="round" />
+    </g>
+  </g>}
+  <path d={shape.body} fill={color} />
+  <path d={`${shape.body}`} fill={ink} opacity=".13" style="clip-path:inset(62% 0 0 0)" />
+  <path d={shape.line} fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" />
+  <path d={shape.roof} fill={chalk} />
+  {shape.windows.map((d) => <path d={d} fill={glass} stroke={ink} stroke-width="5" stroke-linejoin="round" />)}
+  {size === 'small' && <path d="M262 100L296 54M276 100L310 58" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8" />}
+  <path d={shape.doors} fill="none" stroke={ink} stroke-opacity=".35" stroke-width="3.5" stroke-linejoin="round" />
+  <rect x={shape.handle[0]} y={shape.handle[1]} width="30" height="8" rx="4" fill={chalk} />
+  <rect x={shape.bumper[0]} y={shape.bumper[2]} width={shape.bumper[1] - shape.bumper[0]} height="17" rx="8.5" fill="#dfe4ee" />
+  <rect x={shape.tail[0]} y={shape.tail[1]} width="15" height="32" rx="7" fill="#ffb02e" stroke={ink} stroke-width="3" />
+  {[rear, front].map((x) => <path d={`M${x - shape.r - 13} 222A${shape.r + 13} ${shape.r + 13} 0 0 1 ${x + shape.r + 13} 222Z`} fill={ink} />)}
+  <g data-part="lights">
+    <path class="beam" d={`M${shape.lamp[0] + 6} ${shape.lamp[1]}L${shape.lamp[0] + 190} ${shape.lamp[1] - 50}V${shape.lamp[1] + 88}Z`} fill="#fff3a8" />
+    <circle cx={shape.lamp[0]} cy={shape.lamp[1]} r="19" fill="#fff3a8" stroke={ink} stroke-width="5" />
+  </g>
+  {[rear, front].map((x, i) => <g class="wheel">
+    {underside && <g data-part="suspension"><path d={`M${x} 134l-15 5 30 8-30 8 30 8-30 8 15 5`} fill="none" stroke="#ffd02e" stroke-width="6" stroke-linejoin="round" /></g>}
+    <g data-part={i ? 'brakes' : 'tyres'}>
+      <circle class="tyre" cx={x} cy={270 - shape.r} r={shape.r} fill={ink} />
+      <circle class="tread" cx={x} cy={270 - shape.r} r={shape.r - 9} fill="none" stroke="#3a4a72" stroke-width="3" stroke-dasharray="5 7" />
+      <circle class="hub" cx={x} cy={270 - shape.r} r={shape.r * 0.58} fill={chalk} />
+      <circle cx={x} cy={270 - shape.r} r={shape.r * 0.38} fill={color} />
+      <circle cx={x} cy={270 - shape.r} r="5" fill={chalk} />
+    </g>
+  </g>)}
+</g>

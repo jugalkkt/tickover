@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import Lift from '../components/Lift.astro';
+import Town from '../components/Town.astro';
+import { garage } from '../data/garage';
+import { services } from '../data/services';
+import { symptoms } from '../data/symptoms';
+import { site } from '../data/site';
+import { link } from '../lib/link';
+import { garageSchema } from '../lib/seo';
+const price = (id: string) => Math.min(...Object.values(services.find((s) => s.id === id)!.prices));
+const noises = ['clunk', 'squeal', 'overheating', 'drip'].map((id) => symptoms.find((s) => s.id === id)!);
+const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${garage.area}, ${garage.city}`)}`;
+---
+<Base title="Tickover | MOT and Car Servicing in Bedminster, Bristol" description="MOTs for £45, servicing from £129 and repairs explained in plain English at Tickover, a garage in Bedminster, Bristol. Book online." schema={garageSchema(site.url)}>
+  <Lift />
+  <section class="section yellow">
+    <div class="wrap split">
+      <div class="stack">
+        <h2>The price comes first</h2>
+        <p class="lede">You shouldn’t have to ring three garages to find out what an MOT costs. Here’s ours.</p>
+        <p><a href={link('/servicing/')}>See every price</a></p>
+      </div>
+      <ul class="prices">
+        <li><span>MOT</span><b class="plate">£{price('mot')}</b></li>
+        <li><span>Interim service, from</span><b class="plate">£{price('interim')}</b></li>
+        <li><span>Full service, from</span><b class="plate">£{price('full')}</b></li>
+      </ul>
+    </div>
+  </section>
+  <section class="section night">
+    <div class="wrap">
+      <h2>What’s that noise?</h2>
+      <p class="lede" style="margin-top:1.2rem">Tell us what you hear. We’ll tell you whether to stop, book or relax.</p>
+      <ul class="noises">{noises.map((n) => <li><a href={link(`/noises/#${n.id}`)}><b>{n.sound}</b><span>{n.title}</span></a></li>)}</ul>
+    </div>
+  </section>
+  <section class="section wrap split top">
+    <h2>No surprises on the bill</h2>
+    <ol class="steps">
+      <li><h3>Drop it off</h3><p>Book online, leave the keys, get on with your day.</p></li>
+      <li><h3>See what we see</h3><p>If something needs doing, we send photos of it with a price.</p></li>
+      <li><h3>You decide</h3><p>We say what’s urgent and what can wait. Nothing gets fitted until you say yes.</p></li>
+    </ol>
+  </section>
+  <section class="find sky">
+    <div class="wrap split top">
+      <div class="stack"><h2>Find us in Bedminster</h2><p class="lede">South of the river, among the painted terraces. Leave the car and walk into town.</p></div>
+      <div class="stack"><p><strong>Monday to Friday</strong><br />8am to 5:30pm</p><p><strong>Saturday</strong><br />8:30am to 1pm</p><div class="actions"><a class="btn" href={link('/book/')}>Book in</a><a class="btn quiet" href={directions} target="_blank" rel="noopener">Directions<span class="sr"> (opens Google Maps)</span></a></div></div>
+    </div>
+    <div class="row"><Town /></div>
+  </section>
+</Base>
+<style>
+  .prices { font: 700 clamp(1.15rem, 2.2vw, 1.5rem)/1.2 var(--display); }
+  .prices li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.1rem; border-top: 3px solid var(--ink); } .prices li:last-child { border-bottom: 3px solid var(--ink); }
+  .prices .plate { background: var(--chalk); font-size: 1.9em; }
+  .noises { display: grid; gap: .2rem 3rem; margin-top: 2.5rem; } @media (min-width: 860px) { .noises { grid-template-columns: 1fr 1fr; } }
+  .noises a { display: grid; gap: .2rem; padding-block: 1.1rem; border-top: 2px solid #56658c; text-decoration: none; }
+  .noises b { font: 800 clamp(3.2rem, 9vw, 6.8rem)/.95 var(--display); letter-spacing: -.05em; color: var(--sky); transition: color .15s; }
+  .noises li:nth-child(2) b { color: var(--yellow); } .noises li:nth-child(3) b { color: #ff8d7e; } .noises li:nth-child(4) b { color: #8fdcb9; }
+  .noises a:hover b { color: var(--chalk); } .noises a:hover span { text-decoration: underline; }
+  .steps { display: grid; gap: 2rem; counter-reset: s; } .steps li { counter-increment: s; display: grid; grid-template-columns: 3.4rem 1fr; gap: .3rem 1.1rem; }
+  .steps li::before { content: counter(s); grid-row: span 2; width: 3.4rem; height: 3.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--ink); box-shadow: inset 0 0 0 .5rem var(--ink), inset 0 0 0 .75rem #56658c; color: var(--chalk); font: 800 1.3rem var(--display); }
+  .find { padding-top: clamp(4rem, 9vw, 8rem); } .row { height: clamp(10rem, 22vw, 18rem); margin-top: 3rem; }
+</style>

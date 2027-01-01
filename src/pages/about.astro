@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Car from '../components/Car.astro';
+import { link } from '../lib/link';
+---
+<Base title="About Tickover | A Plain-Speaking Garage in Bristol" description="How Tickover works: prices up front, photos before repairs, and old parts handed back if you want them. Based in Bedminster, Bristol.">
+  <section class="sky top"><div class="wrap stack"><h1>Tickover is the sound of a happy engine</h1><p class="lede">It’s what you hear at the lights when everything’s working: nothing much. That’s what we’re aiming for.</p></div>
+    <div class="parade" aria-hidden="true"><Car size="large" /><Car size="family" /><Car size="small" /></div></section>
+  <section class="section wrap split start">
+    <h2>How we like to work</h2>
+    <div class="rules">
+      <div><h3>The price is the price</h3><p>You agree it before we start. If something changes, we stop and ask.</p></div>
+      <div><h3>Photos, not jargon</h3><p>You’ll see the worn part, next to what a good one looks like.</p></div>
+      <div><h3>“It can wait” is an answer</h3><p>If a repair isn’t urgent, we’ll say so and tell you when to look again.</p></div>
+      <div><h3>Your parts are yours</h3><p>Ask, and we’ll put the old ones in a box for you to take home.</p></div>
+    </div>
+  </section>
+  <section class="section yellow"><div class="wrap stack"><h2>Something rattling?</h2><div class="actions"><a class="btn" href={link('/book/')}>Book in</a><a class="btn quiet" href={link('/noises/')}>Look up the noise</a></div></div></section>
+</Base>
+<style>
+  .top { padding-top: clamp(2.5rem, 6vw, 5rem); overflow: hidden; } h1 { max-width: 14ch; }
+  .parade { display: flex; align-items: end; gap: 1.5rem; margin-top: 3rem; padding-inline: var(--gutter); background: linear-gradient(transparent 82%, #dfe4ee 82%); } .parade > :global(svg) { flex: 1 1 0; min-width: 0; margin-bottom: .5rem; }
+  .start { align-items: start !important; } .rules { display: grid; gap: 2rem; } .rules p { margin-top: .4rem; }
+</style>

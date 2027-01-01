@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Car from '../components/Car.astro';
+import { link } from '../lib/link';
+const checked = ['Lights and horn', 'Tyres and wheels', 'Brakes', 'Steering and suspension', 'Exhaust and emissions', 'Seatbelts', 'Mirrors, wipers and windscreen', 'Bodywork and doors'];
+---
+<Base title="£45 MOT in Bedminster, Bristol | Tickover" description="Book a £45 MOT in Bedminster, Bristol. Find the earliest day you can test without losing time, and see what an MOT does and doesn’t check.">
+  <section class="yellow top">
+    <div class="wrap split">
+      <div class="stack"><h1>MOT, £45</h1><p class="lede">The same price for cars and vans up to 3,000kg. The legal maximum is £54.85.</p><div class="actions"><a class="btn" href={link('/book/?service=mot')}>Book an MOT</a></div></div>
+      <div class="car"><Car size="family" /></div>
+    </div>
+  </section>
+  <section class="section wrap split top-align" id="when">
+    <div class="stack">
+      <h2>When can I get it done?</h2>
+      <p class="lede">You can test up to a month, minus a day, before your MOT runs out and keep the same renewal date.</p>
+      <p>Not sure when yours ends? <a href="https://www.gov.uk/check-mot-status" rel="noopener">Check on GOV.UK</a>.</p>
+    </div>
+    <div class="tool">
+      <noscript><p>Take the date your MOT ends, go back one month and add a day. An MOT ending on 15 May can be renewed from 16 April.</p></noscript>
+      <noscript><style is:inline>[data-mot] { display: none !important; }</style></noscript>
+      <form data-mot>
+        <label class="field">My MOT runs out on<input type="date" name="expiry" /></label>
+        <div role="status" class="answer" data-answer><p>Enter the date and we’ll work it out.</p></div>
+      </form>
+    </div>
+  </section>
+  <section class="section pale"><div class="wrap split top-align">
+    <h2>What gets checked</h2>
+    <div class="stack"><ul class="ticks">{checked.map((c) => <li>{c}</li>)}</ul><p>An MOT doesn’t look at the condition of the engine, clutch or gearbox. A pass doesn’t mean a car is well looked after, so keep up with its <a href={link('/servicing/')}>servicing</a> too.</p></div>
+  </div></section>
+  <section class="section wrap split top-align">
+    <h2>If it doesn’t pass</h2>
+    <div class="stack"><p class="lede">You get a list: what failed, what it costs and what can wait.</p><p>Leave the car with us for the repair and we’ll retest what failed for free, as long as it’s done within 10 working days. </p><p>You can take it away if your current MOT is still valid and nothing was marked “dangerous”. If your MOT has run out, you can only drive it to be repaired or to a pre-booked test, and it must still be roadworthy. <a href="https://www.gov.uk/getting-an-mot/after-the-test" rel="noopener">Read the rules on GOV.UK</a>.</p></div>
+  </section>
+</Base>
+<script>
+  import { garageNow, parseDate } from '../lib/booking';
+  import { earliestMotDate, motStatus } from '../lib/mot';
+  import { link } from '../lib/link';
+  const form = document.querySelector<HTMLFormElement>('[data-mot]')!;
+  const answer = form.querySelector<HTMLElement>('[data-answer]')!;
+  const input = form.elements.namedItem('expiry') as HTMLInputElement;
+  const say = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const show = (heading: string, text: string, book: boolean) => {
+    const h = Object.assign(document.createElement('strong'), { textContent: heading });
+    const p = Object.assign(document.createElement('p'), { textContent: text });
+    answer.replaceChildren(h, p);
+    if (book) answer.append(Object.assign(document.createElement('a'), { className: 'btn', href: link('/book/?service=mot'), textContent: 'Book an MOT' }));
+  };
+  function render() {
+    const expiry = input.value;
+    const today = garageNow(new Date()).slice(0, 10);
+    const year = Number(expiry.slice(0, 4));
+    if (!parseDate(expiry) || year < 2000) { answer.innerHTML = '<p>Enter the date and we’ll work it out.</p>'; return; }
+    if (year > Number(today.slice(0, 4)) + 3) { show('Check that date', 'An MOT lasts about a year, so this looks too far away.', false); return; }
+    const from = earliestMotDate(expiry);
+    const status = motStatus(expiry, today);
+    if (status === 'expired') show('Your MOT has run out', 'You can’t drive or park the car on the road, except to drive it to a pre-booked MOT test or to be repaired. Book first, then drive straight here.', true);
+    else if (status === 'test-now') show('You can test now', `Any day up to ${say(expiry)} keeps your renewal date the same.`, true);
+    else show(`From ${say(from)}`, `Test between then and ${say(expiry)} to keep the same renewal date. If you test sooner, next year’s MOT will be due sooner too.`, false);
+  }
+  form.addEventListener('submit', (e) => { e.preventDefault(); render(); });
+  input.addEventListener('input', render);
+  render();
+</script>
+<style>
+  .top { padding-top: clamp(2.5rem, 6vw, 5rem); overflow: hidden; } .top .stack { padding-bottom: 3rem; } .car { align-self: end; margin-bottom: -.5rem; max-width: 38rem; }
+  .top-align { align-items: start; }
+  .tool { background: var(--sky); border-radius: 1.6rem; padding: clamp(1.3rem, 4vw, 2.4rem); }
+  .answer { margin-top: 1.5rem; display: grid; gap: .8rem; justify-items: start; min-height: 9rem; align-content: start; } .answer :global(strong) { font: 800 clamp(1.7rem, 4vw, 2.5rem)/1.05 var(--display); letter-spacing: -.03em; }
+  .ticks { display: grid; gap: .7rem; font-size: 1.2rem; font-weight: 600; } .ticks li { padding-left: 2.2rem; position: relative; }
+  .ticks li::before { content: ''; position: absolute; left: .3rem; top: .2em; width: .6rem; height: 1.05rem; border: solid var(--red); border-width: 0 4px 4px 0; transform: rotate(42deg); }
+</style>

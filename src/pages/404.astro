@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import Car from '../components/Car.astro';
+import { link } from '../lib/link';
+---
+<Base title="Page not found | Tickover" description="This page does not exist. Find Tickover prices, MOTs and bookings.">
+  <section class="sky section"><div class="wrap split"><div class="stack"><h1>This page has broken down</h1><p class="lede">It happens. Let’s get you moving again.</p><div class="actions"><a class="btn" href={link('/')}>Go home</a><a class="btn quiet" href={link('/servicing/')}>See prices</a></div></div><Car size="small" /></div></section>
+</Base>

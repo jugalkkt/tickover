@@ -1,0 +1,11 @@
+---
+import type { CarSize } from '../data/services';
+import CarShape from './CarShape.astro';
+interface Props { size: CarSize; color?: string; label?: string }
+const { size, color = { small: '#d3261a', family: '#1f8a70', large: '#f08a24' }[size], label } = Astro.props;
+---
+<svg viewBox="-6 -34 616 312" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : 'true'}>
+  <ellipse cx="300" cy="270" rx="290" ry="8" fill="#14213f" opacity=".18" />
+  <CarShape size={size} color={color} />
+</svg>
+<style>svg { overflow: hidden; } svg :global(.beam) { display: none; }</style>

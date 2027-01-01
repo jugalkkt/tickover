@@ -1,0 +1,117 @@
+---
+/** The home page scene: scrolling raises the car and ticks off what an MOT checks. */
+import { link } from '../lib/link';
+import CarShape from './CarShape.astro';
+import Town from './Town.astro';
+const parts = [['tyres', 'Tyres'], ['brakes', 'Brakes'], ['suspension', 'Suspension'], ['exhaust', 'Exhaust'], ['lights', 'Lights']];
+---
+<section class="lift" data-lift>
+  <div class="stage">
+    <svg class="balloon" viewBox="0 0 120 170" aria-hidden="true">
+      <path d="M60 4C24 4 6 32 6 60c0 30 30 52 42 68h24c12-16 42-38 42-68C114 32 96 4 60 4Z" fill="#d3261a" />
+      <path d="M60 4C44 4 34 32 34 60c0 30 12 52 18 68h16c6-16 18-38 18-68C86 32 76 4 60 4Z" fill="#ffd02e" />
+      <path d="M60 4c-5 0-9 28-9 56 0 30 4 52 6 68h6c2-16 6-38 6-68 0-28-4-56-9-56Z" fill="#fbfaf4" />
+      <path d="M50 128l2 18M70 128l-2 18" stroke="#14213f" stroke-width="2" /><rect x="48" y="146" width="24" height="18" rx="4" fill="#8d5a2f" />
+    </svg>
+    <div class="town"><Town /></div>
+    <div class="ground"></div>
+    <div class="wrap words">
+      <h1>See what’s going on under your car</h1>
+      <p class="lede">MOTs, servicing and honest repairs in Bedminster, Bristol.</p>
+      <ul class="checks" aria-label="What we look at in an MOT">
+        {parts.map(([id, name]) => <li data-check={id}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M6.5 12.5l3.6 3.6 7.4-8" /></svg>{name}</li>)}
+      </ul>
+      <p class="actions"><a class="btn" href={link('/book/?service=mot')}>Book an MOT, £45</a></p>
+    </div>
+    <svg class="rig" viewBox="0 0 680 800" role="img" aria-label="A small red car raised on a garage lift, with a cat asleep underneath">
+      <g class="post">
+        <rect x="270" y="20" width="76" height="740" rx="10" fill="#ffd02e" /><rect x="298" y="40" width="20" height="700" rx="6" fill="#14213f" opacity=".85" />
+        <rect x="232" y="744" width="152" height="24" rx="8" fill="#14213f" />
+        <g fill="#14213f"><path d="M270 660l28-20v20l-28 20zM318 660l28-20v20l-28 20zM270 700l28-20v20l-28 20zM318 700l28-20v20l-28 20z" /></g>
+      </g>
+      <g class="chest">
+        <rect x="512" y="626" width="132" height="128" rx="10" fill="#1f5fa8" /><rect x="512" y="626" width="132" height="18" rx="8" fill="#17487f" />
+        {[654, 686, 718].map((y) => <g><rect x="522" y={y} width="112" height="26" rx="4" fill="#2f78c8" /><rect x="558" y={y + 9} width="40" height="7" rx="3.5" fill="#fbfaf4" /></g>)}
+        <circle cx="534" cy="760" r="9" fill="#14213f" /><circle cx="622" cy="760" r="9" fill="#14213f" />
+        <path d="M536 626v-30a8 8 0 0 1 16 0v30z" fill="#d3261a" /><rect x="566" y="598" width="38" height="28" rx="4" fill="#fbfaf4" /><path d="M604 604h8a7 7 0 0 1 0 15h-8" fill="none" stroke="#fbfaf4" stroke-width="5" />
+      </g>
+      <g class="stack">{[742, 704, 666].map((y) => <g><rect x="24" y={y - 14} width="122" height="38" rx="17" fill="#14213f" /><path d={`M46 ${y + 5}h78`} stroke="#3a4a72" stroke-width="5" stroke-dasharray="9 8" stroke-linecap="round" /></g>)}</g>
+      <g class="cat" transform="translate(196 690)">
+        <path d="M150 62c26 4 34-22 18-34" fill="none" stroke="#f08a24" stroke-width="14" stroke-linecap="round" />
+        <ellipse cx="88" cy="48" rx="76" ry="30" fill="#f08a24" /><path d="M78 20l6 17M100 19l4 17M121 23l1 16" stroke="#c9661a" stroke-width="7" stroke-linecap="round" />
+        <path d="M6 12l7 20M50 10l-6 20" stroke="#f08a24" stroke-width="13" stroke-linecap="round" /><ellipse cx="29" cy="40" rx="30" ry="25" fill="#f08a24" />
+        <ellipse cx="24" cy="50" rx="14" ry="9" fill="#fbe3a2" /><path d="M20 45h8l-4 5z" fill="#14213f" />
+        <g class="asleep" stroke="#14213f" stroke-width="3.5" fill="none" stroke-linecap="round"><path d="M9 37q5 5 10 0M33 37q5 5 10 0" /></g>
+        <g class="awake"><circle cx="14" cy="36" r="6" fill="#fbfaf4" /><circle cx="38" cy="36" r="6" fill="#fbfaf4" /><circle cx="15" cy="34" r="3.4" fill="#14213f" /><circle cx="39" cy="34" r="3.4" fill="#14213f" /></g>
+        <ellipse cx="52" cy="72" rx="20" ry="8" fill="#fbe3a2" />
+      </g>
+      <g class="car" transform-origin="0 0"><g transform="translate(40 498)">
+        <CarShape size="small" color="#d3261a" underside />
+        <path d="M150 262h264" stroke="#14213f" stroke-width="14" stroke-linecap="round" class="arm" /><rect x="222" y="246" width="92" height="40" rx="8" fill="#14213f" class="arm" /><path d="M160 262v-36M404 262v-36" stroke="#14213f" stroke-width="12" stroke-linecap="round" class="arm" />
+      </g></g>
+    </svg>
+  </div>
+</section>
+<style>
+  .lift { --lift: 1; --peek: 0px; position: relative; background: #8fd0ec; }
+  .stage { position: relative; overflow: hidden; min-height: 44rem; height: calc(100svh - 4.6rem); max-height: 64rem; }
+  .lift.moves { height: 270vh; }
+  .lift.moves .stage { position: sticky; top: 0; height: 100svh; min-height: 0; }
+  .town { position: absolute; inset: auto 0 calc(11% + var(--peek)); height: 30%; }
+  .ground { position: absolute; inset: auto 0 0; height: calc(11.2% + var(--peek)); background: #dfe4ee; border-top: 10px solid #fbfaf4; }
+  .balloon { position: absolute; width: clamp(3.4rem, 7vw, 7rem); right: 4%; top: 42%; transform: translateY(calc(var(--lift) * -30vh)); }
+  .words { position: relative; z-index: 2; padding-top: clamp(1.6rem, 9svh, 6.5rem); }
+  .words > * { max-width: 41rem; }
+  h1 { font-size: clamp(2.5rem, 5.4vw, 5.1rem); }
+  .lede { margin-top: 1rem; }
+  .checks { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.4rem; }
+  .checks li { display: flex; align-items: center; gap: .45rem; padding: .35rem .85rem .35rem .4rem; border-radius: 99px; background: #fbfaf4; font-weight: 650; transition: background-color .25s; }
+  .checks svg { width: 1.5rem; fill: #dfe4ee; stroke: #14213f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .checks circle { stroke: none; } .checks path { fill: none; stroke-dasharray: 18; transition: stroke-dashoffset .3s; }
+  .checks li.todo path { stroke-dashoffset: 18; }
+  .checks li:not(.todo) { background: #ffd02e; } .checks li:not(.todo) circle { fill: #fbfaf4; }
+  .actions { margin-top: 1.5rem; }
+  .rig { position: absolute; z-index: 1; bottom: calc(3.5% + var(--peek)); right: max(1rem, calc((100vw - 84rem) / 2)); height: min(82%, 50rem); overflow: visible; }
+  .car { transform: translateY(calc(var(--lift) * -330px)); }
+  .rig :global(.wheel) { transform: translateY(calc(var(--lift) * 28px)); }
+  .rig :global(.arm) { opacity: clamp(0, calc(var(--lift) * 12), 1); }
+  .rig :global([data-part=suspension]) { transition: opacity .25s; } .rig :global([data-part=suspension].todo) { opacity: 0; }
+  .rig :global([data-part] *) { transition: fill .25s, stroke .25s; }
+  .rig :global([data-part=tyres]:not(.todo) .tread), .rig :global([data-part=exhaust]:not(.todo) .pipe) { stroke: #ffd02e; }
+  .rig :global([data-part=brakes]:not(.todo) .hub), .rig :global([data-part=exhaust]:not(.todo) .box) { fill: #ffd02e; }
+  .rig :global([data-part] .beam) { opacity: .85; transition: opacity .25s; }
+  .rig :global([data-part].todo .beam) { opacity: 0; }
+  .asleep { opacity: clamp(0, calc((.55 - var(--lift)) * 20), 1); } .awake { opacity: clamp(0, calc((var(--lift) - .55) * 20), 1); }
+  @media (max-width: 860px) {
+    .stage { min-height: 46rem; }
+    .words { padding-top: 1.3rem; } .words > * { max-width: 27rem; } .lede { margin-top: .6rem; } .checks { margin-top: .9rem; gap: .35rem; } .actions { margin-top: .9rem; }
+    .checks li { font-size: .92rem; padding-right: .65rem; gap: .3rem; } .checks svg { width: 1.3rem; }
+    .rig { right: 50%; transform: translateX(50%); height: auto; width: min(94vw, 27rem); max-height: 52%; bottom: calc(3% + var(--peek)); }
+    .balloon { top: 46%; }
+    .town { height: 22%; }
+  }
+  @media (max-width: 380px) { .balloon { display: none; } }
+  /* Short screens: a plain section, with the car already up. */
+  @media (max-height: 600px) and (min-width: 600px) { .stage { min-height: 24rem; height: auto; } .words { padding-block: 1.5rem 6rem; } .words > * { max-width: 46%; } h1 { font-size: 2.3rem; } .rig { height: 90%; right: 2%; transform: none; width: auto; max-height: none; } .balloon { display: none; } }
+</style>
+<script>
+  const scene = document.querySelector<HTMLElement>('[data-lift]')!;
+  const calm = matchMedia('(prefers-reduced-motion: reduce), (max-height: 600px)');
+  const at: Record<string, number> = { tyres: 0.2, brakes: 0.36, suspension: 0.52, exhaust: 0.68, lights: 0.84 };
+  const lit = [...scene.querySelectorAll<HTMLElement>('[data-check], [data-part]')];
+  let queued = false;
+  function update() {
+    queued = false;
+    const { top, height } = scene.getBoundingClientRect();
+    const p = calm.matches ? 1 : Math.min(1, Math.max(0, -top / (height - innerHeight) * 1.15));
+    scene.style.setProperty('--lift', p.toFixed(4));
+    scene.style.setProperty('--peek', `${calm.matches ? 0 : Math.max(0, top)}px`); // keeps the car in view while the header is showing
+    lit.forEach((el) => el.classList.toggle('todo', p < at[el.dataset.check ?? el.dataset.part!]));
+  }
+  const setup = () => { scene.classList.toggle('moves', !calm.matches); update(); };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  calm.addEventListener('change', setup);
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  setup();
+</script>
